@@ -65,10 +65,13 @@
             color: var(--dark);
             font-weight: 500;
             transition: color 0.3s;
+            padding: 5px 10px;
+            border-radius: 5px;
         }
         
-        .nav-links a:hover {
+        .nav-links a:hover, .nav-links a.active {
             color: var(--primary);
+            background-color: rgba(67, 97, 238, 0.1);
         }
         
         .user-info {
@@ -94,6 +97,36 @@
             align-items: center;
             justify-content: center;
             font-weight: bold;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .user-menu {
+            position: absolute;
+            top: 50px;
+            right: 0;
+            background: white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-radius: 5px;
+            width: 150px;
+            display: none;
+            z-index: 10;
+        }
+        
+        .user-menu.show {
+            display: block;
+        }
+        
+        .user-menu a {
+            display: block;
+            padding: 10px 15px;
+            text-decoration: none;
+            color: var(--dark);
+            border-bottom: 1px solid #eee;
+        }
+        
+        .user-menu a:hover {
+            background-color: #f5f7fb;
         }
         
         .main-content {
@@ -158,6 +191,11 @@
             color: white;
         }
         
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+        
         .btn-block {
             display: block;
             width: 100%;
@@ -169,6 +207,7 @@
             border-radius: 10px;
             padding: 20px;
             box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            min-height: 500px;
         }
         
         .content-header {
@@ -330,7 +369,7 @@
             font-weight: 500;
         }
         
-        .form-group input, .form-group select {
+        .form-group input, .form-group select, .form-group textarea {
             width: 100%;
             padding: 8px 10px;
             border: 1px solid #ddd;
@@ -352,6 +391,14 @@
             color: var(--primary);
         }
         
+        .page {
+            display: none;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
         footer {
             text-align: center;
             padding: 20px 0;
@@ -359,6 +406,99 @@
             color: #666;
             font-size: 0.9rem;
             border-top: 1px solid #eee;
+        }
+        
+        .export-history {
+            margin-top: 20px;
+        }
+        
+        .export-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .export-item:last-child {
+            border-bottom: none;
+        }
+        
+        .export-info h4 {
+            margin-bottom: 5px;
+        }
+        
+        .export-info p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .settings-section {
+            margin-bottom: 30px;
+        }
+        
+        .settings-section h3 {
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .settings-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+        }
+        
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: var(--primary);
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(26px);
         }
         
         @media (max-width: 768px) {
@@ -372,6 +512,10 @@
             
             .search-box input {
                 width: 200px;
+            }
+            
+            .settings-options {
+                grid-template-columns: 1fr;
             }
         }
     </style>
@@ -399,101 +543,152 @@
                 <div class="navbar">
                     <div class="logo">ContactDB</div>
                     <div class="nav-links">
-                        <a href="#" class="active">Dashboard</a>
-                        <a href="#">Contacts</a>
-                        <a href="#">Exports</a>
-                        <a href="#">Settings</a>
+                        <a href="#" class="nav-link active" data-page="dashboard">Dashboard</a>
+                        <a href="#" class="nav-link" data-page="contacts">Contacts</a>
+                        <a href="#" class="nav-link" data-page="exports">Exports</a>
+                        <a href="#" class="nav-link" data-page="settings">Settings</a>
                     </div>
                     <div class="user-info">
                         <div class="credits">Credits: <span id="creditCount">150</span></div>
-                        <div class="avatar">JD</div>
+                        <div class="avatar" id="userAvatar">
+                            JD
+                            <div class="user-menu" id="userMenu">
+                                <a href="#" id="logoutBtn">Logout</a>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
         </header>
 
         <div class="container">
-            <div class="main-content">
-                <div class="sidebar">
-                    <h3>Filters</h3>
-                    <div class="filter-group">
-                        <label for="eventFilter">Event</label>
-                        <select id="eventFilter">
-                            <option value="">All Events</option>
-                            <option value="Conference 2023">Conference 2023</option>
-                            <option value="Webinar Series">Webinar Series</option>
-                            <option value="Product Launch">Product Launch</option>
-                            <option value="Networking Event">Networking Event</option>
-                        </select>
+            <!-- Dashboard Page -->
+            <div id="dashboard" class="page active">
+                <div class="main-content">
+                    <div class="sidebar">
+                        <h3>Filters</h3>
+                        <div class="filter-group">
+                            <label for="eventFilter">Event</label>
+                            <select id="eventFilter">
+                                <option value="">All Events</option>
+                                <option value="Conference 2023">Conference 2023</option>
+                                <option value="Webinar Series">Webinar Series</option>
+                                <option value="Product Launch">Product Launch</option>
+                                <option value="Networking Event">Networking Event</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="categoryFilter">Category</label>
+                            <select id="categoryFilter">
+                                <option value="">All Categories</option>
+                                <option value="Prospect">Prospect</option>
+                                <option value="Customer">Customer</option>
+                                <option value="Partner">Partner</option>
+                                <option value="VIP">VIP</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="dateFilter">Date Added</label>
+                            <select id="dateFilter">
+                                <option value="">Any Time</option>
+                                <option value="last7">Last 7 Days</option>
+                                <option value="last30">Last 30 Days</option>
+                                <option value="last90">Last 90 Days</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="statusFilter">Status</label>
+                            <select id="statusFilter">
+                                <option value="">All Status</option>
+                                <option value="active">Active</option>
+                                <option value="expired">Expired</option>
+                            </select>
+                        </div>
+                        <button id="applyFilters" class="btn btn-primary btn-block">Apply Filters</button>
+                        <button id="resetFilters" class="btn btn-block" style="margin-top: 10px; background-color: #eee;">Reset Filters</button>
                     </div>
-                    <div class="filter-group">
-                        <label for="categoryFilter">Category</label>
-                        <select id="categoryFilter">
-                            <option value="">All Categories</option>
-                            <option value="Prospect">Prospect</option>
-                            <option value="Customer">Customer</option>
-                            <option value="Partner">Partner</option>
-                            <option value="VIP">VIP</option>
-                        </select>
-                    </div>
-                    <div class="filter-group">
-                        <label for="dateFilter">Date Added</label>
-                        <select id="dateFilter">
-                            <option value="">Any Time</option>
-                            <option value="last7">Last 7 Days</option>
-                            <option value="last30">Last 30 Days</option>
-                            <option value="last90">Last 90 Days</option>
-                        </select>
-                    </div>
-                    <div class="filter-group">
-                        <label for="statusFilter">Status</label>
-                        <select id="statusFilter">
-                            <option value="">All Status</option>
-                            <option value="active">Active</option>
-                            <option value="expired">Expired</option>
-                        </select>
-                    </div>
-                    <button id="applyFilters" class="btn btn-primary btn-block">Apply Filters</button>
-                    <button id="resetFilters" class="btn btn-block" style="margin-top: 10px; background-color: #eee;">Reset Filters</button>
-                </div>
 
+                    <div class="content-area">
+                        <div class="content-header">
+                            <h2>Contact Database</h2>
+                            <div class="search-box">
+                                <input type="text" id="searchInput" placeholder="Search contacts...">
+                                <button id="searchBtn" class="btn btn-primary">Search</button>
+                            </div>
+                        </div>
+
+                        <div class="stats">
+                            <div class="stat-card">
+                                <h3 id="totalContacts">1,247</h3>
+                                <p>Total Contacts</p>
+                            </div>
+                            <div class="stat-card">
+                                <h3 id="activeContacts">1,189</h3>
+                                <p>Active Contacts</p>
+                            </div>
+                            <div class="stat-card">
+                                <h3 id="expiredContacts">58</h3>
+                                <p>Expired Contacts</p>
+                            </div>
+                            <div class="stat-card">
+                                <h3 id="exportsThisMonth">23</h3>
+                                <p>Exports This Month</p>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                            <h3>Contact List</h3>
+                            <button id="exportBtn" class="btn btn-success">Export Selected (CSV)</button>
+                        </div>
+
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th><input type="checkbox" id="selectAll"></th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Event</th>
+                                    <th>Category</th>
+                                    <th>Date Added</th>
+                                    <th>Expiry Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="contactsTable">
+                                <!-- Contacts will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+
+                        <div class="pagination">
+                            <button class="active">1</button>
+                            <button>2</button>
+                            <button>3</button>
+                            <button>...</button>
+                            <button>10</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contacts Page -->
+            <div id="contacts" class="page">
                 <div class="content-area">
                     <div class="content-header">
-                        <h2>Contact Database</h2>
+                        <h2>All Contacts</h2>
                         <div class="search-box">
-                            <input type="text" id="searchInput" placeholder="Search contacts...">
-                            <button id="searchBtn" class="btn btn-primary">Search</button>
+                            <input type="text" id="contactsSearchInput" placeholder="Search contacts...">
+                            <button id="contactsSearchBtn" class="btn btn-primary">Search</button>
                         </div>
                     </div>
-
-                    <div class="stats">
-                        <div class="stat-card">
-                            <h3 id="totalContacts">1,247</h3>
-                            <p>Total Contacts</p>
-                        </div>
-                        <div class="stat-card">
-                            <h3 id="activeContacts">1,189</h3>
-                            <p>Active Contacts</p>
-                        </div>
-                        <div class="stat-card">
-                            <h3 id="expiredContacts">58</h3>
-                            <p>Expired Contacts</p>
-                        </div>
-                        <div class="stat-card">
-                            <h3 id="exportsThisMonth">23</h3>
-                            <p>Exports This Month</p>
-                        </div>
-                    </div>
-
+                    
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-                        <h3>Contact List</h3>
-                        <button id="exportBtn" class="btn btn-success">Export Selected (CSV)</button>
+                        <h3>Contact Management</h3>
+                        <button id="addContactBtn" class="btn btn-primary">Add New Contact</button>
                     </div>
-
+                    
                     <table>
                         <thead>
                             <tr>
-                                <th><input type="checkbox" id="selectAll"></th>
                                 <th>Name</th>
                                 <th>Email</th>
                                 <th>Event</th>
@@ -501,19 +696,165 @@
                                 <th>Date Added</th>
                                 <th>Expiry Date</th>
                                 <th>Status</th>
+                                <th>Actions</th>
                             </tr>
                         </thead>
-                        <tbody id="contactsTable">
-                            <!-- Contacts will be populated by JavaScript -->
+                        <tbody id="allContactsTable">
+                            <!-- All contacts will be populated by JavaScript -->
                         </tbody>
                     </table>
-
+                    
                     <div class="pagination">
                         <button class="active">1</button>
                         <button>2</button>
                         <button>3</button>
                         <button>...</button>
                         <button>10</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Exports Page -->
+            <div id="exports" class="page">
+                <div class="content-area">
+                    <div class="content-header">
+                        <h2>Export History</h2>
+                        <button id="newExportBtn" class="btn btn-primary">New Export</button>
+                    </div>
+                    
+                    <div class="stats">
+                        <div class="stat-card">
+                            <h3 id="totalExports">47</h3>
+                            <p>Total Exports</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3 id="exportsThisWeek">5</h3>
+                            <p>Exports This Week</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3 id="remainingCredits">150</h3>
+                            <p>Remaining Credits</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3 id="avgExportSize">42</h3>
+                            <p>Avg. Export Size</p>
+                        </div>
+                    </div>
+                    
+                    <div class="export-history">
+                        <h3>Recent Exports</h3>
+                        <div class="export-item">
+                            <div class="export-info">
+                                <h4>Conference Leads Export</h4>
+                                <p>Exported on: October 15, 2023 | 125 contacts</p>
+                            </div>
+                            <div>
+                                <button class="btn btn-primary">Download Again</button>
+                            </div>
+                        </div>
+                        <div class="export-item">
+                            <div class="export-info">
+                                <h4>VIP Contacts</h4>
+                                <p>Exported on: October 12, 2023 | 87 contacts</p>
+                            </div>
+                            <div>
+                                <button class="btn btn-primary">Download Again</button>
+                            </div>
+                        </div>
+                        <div class="export-item">
+                            <div class="export-info">
+                                <h4>Webinar Attendees</h4>
+                                <p>Exported on: October 8, 2023 | 203 contacts</p>
+                            </div>
+                            <div>
+                                <button class="btn btn-primary">Download Again</button>
+                            </div>
+                        </div>
+                        <div class="export-item">
+                            <div class="export-info">
+                                <h4>Product Launch Prospects</h4>
+                                <p>Exported on: October 3, 2023 | 156 contacts</p>
+                            </div>
+                            <div>
+                                <button class="btn btn-primary">Download Again</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Page -->
+            <div id="settings" class="page">
+                <div class="content-area">
+                    <div class="content-header">
+                        <h2>Settings</h2>
+                    </div>
+                    
+                    <div class="settings-section">
+                        <h3>Account Settings</h3>
+                        <div class="settings-options">
+                            <div class="form-group">
+                                <label for="userName">Full Name</label>
+                                <input type="text" id="userName" value="John Doe">
+                            </div>
+                            <div class="form-group">
+                                <label for="userEmail">Email</label>
+                                <input type="email" id="userEmail" value="john.doe@example.com">
+                            </div>
+                            <div class="form-group">
+                                <label for="userCompany">Company</label>
+                                <input type="text" id="userCompany" value="Acme Inc.">
+                            </div>
+                            <div class="form-group">
+                                <label for="userPlan">Subscription Plan</label>
+                                <select id="userPlan">
+                                    <option>Starter (150 credits/month)</option>
+                                    <option>Professional (500 credits/month)</option>
+                                    <option>Enterprise (Unlimited)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" style="margin-top: 15px;">Save Changes</button>
+                    </div>
+                    
+                    <div class="settings-section">
+                        <h3>Application Preferences</h3>
+                        <div class="setting-item">
+                            <span>Auto-expire contacts after event date</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <span>Email notifications for exports</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <span>Weekly summary reports</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <span>Two-factor authentication</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="settings-section">
+                        <h3>Data Management</h3>
+                        <div style="display: flex; gap: 10px;">
+                            <button class="btn btn-primary">Export All Data</button>
+                            <button class="btn btn-danger">Delete Account</button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -542,9 +883,49 @@
         </div>
     </div>
 
+    <!-- Add Contact Modal -->
+    <div id="addContactModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Contact</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="form-group">
+                <label for="contactName">Full Name</label>
+                <input type="text" id="contactName" placeholder="Enter full name">
+            </div>
+            <div class="form-group">
+                <label for="contactEmail">Email</label>
+                <input type="email" id="contactEmail" placeholder="Enter email address">
+            </div>
+            <div class="form-group">
+                <label for="contactEvent">Event</label>
+                <select id="contactEvent">
+                    <option value="Conference 2023">Conference 2023</option>
+                    <option value="Webinar Series">Webinar Series</option>
+                    <option value="Product Launch">Product Launch</option>
+                    <option value="Networking Event">Networking Event</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="contactCategory">Category</label>
+                <select id="contactCategory">
+                    <option value="Prospect">Prospect</option>
+                    <option value="Customer">Customer</option>
+                    <option value="Partner">Partner</option>
+                    <option value="VIP">VIP</option>
+                </select>
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button id="saveContact" class="btn btn-success">Save Contact</button>
+                <button id="cancelContact" class="btn btn-block" style="background-color: #eee;">Cancel</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         // Sample contact data
-        const contacts = [
+        let contacts = [
             { id: 1, name: "John Smith", email: "john.smith@example.com", event: "Conference 2023", category: "Prospect", dateAdded: "2023-05-15", expiryDate: "2023-11-15", status: "active" },
             { id: 2, name: "Sarah Johnson", email: "sarah.j@example.com", event: "Webinar Series", category: "Customer", dateAdded: "2023-06-22", expiryDate: "2023-12-22", status: "active" },
             { id: 3, name: "Michael Brown", email: "m.brown@example.com", event: "Product Launch", category: "Partner", dateAdded: "2023-04-10", expiryDate: "2023-10-10", status: "expired" },
@@ -561,10 +942,11 @@
         const loginBtn = document.getElementById('loginBtn');
         const loginError = document.getElementById('loginError');
         const contactsTable = document.getElementById('contactsTable');
+        const allContactsTable = document.getElementById('allContactsTable');
         const selectAllCheckbox = document.getElementById('selectAll');
         const exportBtn = document.getElementById('exportBtn');
         const exportModal = document.getElementById('exportModal');
-        const closeModal = document.querySelector('.close-modal');
+        const closeModal = document.querySelectorAll('.close-modal');
         const cancelExport = document.getElementById('cancelExport');
         const confirmExport = document.getElementById('confirmExport');
         const exportCount = document.getElementById('exportCount');
@@ -572,6 +954,8 @@
         const remainingCredits = document.getElementById('remainingCredits');
         const searchBtn = document.getElementById('searchBtn');
         const searchInput = document.getElementById('searchInput');
+        const contactsSearchBtn = document.getElementById('contactsSearchBtn');
+        const contactsSearchInput = document.getElementById('contactsSearchInput');
         const applyFilters = document.getElementById('applyFilters');
         const resetFilters = document.getElementById('resetFilters');
         const creditCount = document.getElementById('creditCount');
@@ -579,19 +963,124 @@
         const activeContacts = document.getElementById('activeContacts');
         const expiredContacts = document.getElementById('expiredContacts');
         const exportsThisMonth = document.getElementById('exportsThisMonth');
+        const userAvatar = document.getElementById('userAvatar');
+        const userMenu = document.getElementById('userMenu');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const navLinks = document.querySelectorAll('.nav-link');
+        const pages = document.querySelectorAll('.page');
+        const addContactBtn = document.getElementById('addContactBtn');
+        const addContactModal = document.getElementById('addContactModal');
+        const saveContact = document.getElementById('saveContact');
+        const cancelContact = document.getElementById('cancelContact');
+        const newExportBtn = document.getElementById('newExportBtn');
 
         // State variables
         let selectedContacts = [];
         let userCredits = 150;
         let filteredContacts = [...contacts];
+        let currentPage = 'dashboard';
 
         // Initialize the application
         function initApp() {
             renderContacts(filteredContacts);
+            renderAllContacts(contacts);
             updateStats();
+            setupEventListeners();
         }
 
-        // Render contacts to the table
+        // Set up event listeners
+        function setupEventListeners() {
+            // Navigation
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const page = this.getAttribute('data-page');
+                    switchPage(page);
+                    
+                    // Update active nav link
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+            
+            // User menu
+            userAvatar.addEventListener('click', function() {
+                userMenu.classList.toggle('show');
+            });
+            
+            // Logout
+            logoutBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                logout();
+            });
+            
+            // Close modals
+            closeModal.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    exportModal.style.display = 'none';
+                    addContactModal.style.display = 'none';
+                });
+            });
+            
+            // Add contact
+            addContactBtn.addEventListener('click', function() {
+                addContactModal.style.display = 'flex';
+            });
+            
+            cancelContact.addEventListener('click', function() {
+                addContactModal.style.display = 'none';
+            });
+            
+            saveContact.addEventListener('click', function() {
+                const name = document.getElementById('contactName').value;
+                const email = document.getElementById('contactEmail').value;
+                const event = document.getElementById('contactEvent').value;
+                const category = document.getElementById('contactCategory').value;
+                
+                if (name && email) {
+                    const newContact = {
+                        id: contacts.length + 1,
+                        name: name,
+                        email: email,
+                        event: event,
+                        category: category,
+                        dateAdded: new Date().toISOString().split('T')[0],
+                        expiryDate: new Date(new Date().setMonth(new Date().getMonth() + 6)).toISOString().split('T')[0],
+                        status: 'active'
+                    };
+                    
+                    contacts.push(newContact);
+                    filteredContacts = [...contacts];
+                    renderContacts(filteredContacts);
+                    renderAllContacts(contacts);
+                    updateStats();
+                    
+                    addContactModal.style.display = 'none';
+                    document.getElementById('contactName').value = '';
+                    document.getElementById('contactEmail').value = '';
+                    
+                    alert('Contact added successfully!');
+                } else {
+                    alert('Please fill in all required fields.');
+                }
+            });
+            
+            // New export button
+            newExportBtn.addEventListener('click', function() {
+                switchPage('dashboard');
+                navLinks.forEach(l => l.classList.remove('active'));
+                document.querySelector('[data-page="dashboard"]').classList.add('active');
+            });
+        }
+
+        // Switch between pages
+        function switchPage(page) {
+            pages.forEach(p => p.classList.remove('active'));
+            document.getElementById(page).classList.add('active');
+            currentPage = page;
+        }
+
+        // Render contacts to the dashboard table
         function renderContacts(contactsToRender) {
             contactsTable.innerHTML = '';
             
@@ -619,6 +1108,31 @@
             // Add event listeners to checkboxes
             document.querySelectorAll('.contact-checkbox').forEach(checkbox => {
                 checkbox.addEventListener('change', handleContactSelection);
+            });
+        }
+
+        // Render all contacts to the contacts page table
+        function renderAllContacts(contactsToRender) {
+            allContactsTable.innerHTML = '';
+            
+            contactsToRender.forEach(contact => {
+                const row = document.createElement('tr');
+                
+                row.innerHTML = `
+                    <td>${contact.name}</td>
+                    <td>${contact.email}</td>
+                    <td>${contact.event}</td>
+                    <td>${contact.category}</td>
+                    <td>${formatDate(contact.dateAdded)}</td>
+                    <td>${formatDate(contact.expiryDate)}</td>
+                    <td><span class="status-badge status-${contact.status}">${contact.status}</span></td>
+                    <td>
+                        <button class="btn btn-primary" style="padding: 5px 10px; font-size: 0.8rem;">Edit</button>
+                        <button class="btn btn-danger" style="padding: 5px 10px; font-size: 0.8rem;">Delete</button>
+                    </td>
+                `;
+                
+                allContactsTable.appendChild(row);
             });
         }
 
@@ -673,11 +1187,7 @@
             exportModal.style.display = 'flex';
         });
 
-        // Close modal
-        closeModal.addEventListener('click', function() {
-            exportModal.style.display = 'none';
-        });
-
+        // Cancel export
         cancelExport.addEventListener('click', function() {
             exportModal.style.display = 'none';
         });
@@ -687,6 +1197,7 @@
             if (userCredits >= selectedContacts.length) {
                 userCredits -= selectedContacts.length;
                 creditCount.textContent = userCredits;
+                document.getElementById('remainingCredits').textContent = userCredits;
                 
                 // In a real app, this would trigger a CSV download
                 alert(`Exported ${selectedContacts.length} contacts successfully! CSV download started.`);
@@ -704,12 +1215,18 @@
                 // Update exports stat
                 const currentExports = parseInt(exportsThisMonth.textContent);
                 exportsThisMonth.textContent = currentExports + 1;
+                
+                const totalExports = parseInt(document.getElementById('totalExports').textContent);
+                document.getElementById('totalExports').textContent = totalExports + 1;
+                
+                const exportsThisWeek = parseInt(document.getElementById('exportsThisWeek').textContent);
+                document.getElementById('exportsThisWeek').textContent = exportsThisWeek + 1;
             } else {
                 alert("Not enough credits to complete this export.");
             }
         });
 
-        // Handle search
+        // Handle search on dashboard
         searchBtn.addEventListener('click', function() {
             const searchTerm = searchInput.value.toLowerCase();
             
@@ -725,6 +1242,23 @@
             }
             
             renderContacts(filteredContacts);
+        });
+
+        // Handle search on contacts page
+        contactsSearchBtn.addEventListener('click', function() {
+            const searchTerm = contactsSearchInput.value.toLowerCase();
+            
+            if (searchTerm) {
+                const filtered = contacts.filter(contact => 
+                    contact.name.toLowerCase().includes(searchTerm) || 
+                    contact.email.toLowerCase().includes(searchTerm) ||
+                    contact.event.toLowerCase().includes(searchTerm) ||
+                    contact.category.toLowerCase().includes(searchTerm)
+                );
+                renderAllContacts(filtered);
+            } else {
+                renderAllContacts(contacts);
+            }
         });
 
         // Handle filters
@@ -812,10 +1346,27 @@
             }
         });
 
+        // Logout functionality
+        function logout() {
+            appScreen.style.display = 'none';
+            loginScreen.style.display = 'block';
+            userMenu.classList.remove('show');
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            loginError.style.display = 'none';
+        }
+
         // Allow Enter key to trigger login
         document.getElementById('password').addEventListener('keypress', function(e) {
             if (e.key === 'Enter') {
                 loginBtn.click();
+            }
+        });
+
+        // Close user menu when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!userAvatar.contains(e.target)) {
+                userMenu.classList.remove('show');
             }
         });
 
