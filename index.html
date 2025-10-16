@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Database Manager</title>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --success: #4cc9f0;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --danger: #e63946;
+            --warning: #fca311;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fb;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        header {
+            background-color: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .nav-links a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .credits {
+            background-color: var(--light);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+        
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+        
+        .sidebar {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            height: fit-content;
+        }
+        
+        .sidebar h3 {
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .filter-group {
+            margin-bottom: 20px;
+        }
+        
+        .filter-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        .filter-group select, .filter-group input {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: white;
+        }
+        
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--secondary);
+        }
+        
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+        
+        .btn-block {
+            display: block;
+            width: 100%;
+            text-align: center;
+        }
+        
+        .content-area {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .search-box {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .search-box input {
+            padding: 8px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            width: 300px;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            text-align: center;
+        }
+        
+        .stat-card h3 {
+            font-size: 1.8rem;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+        
+        .stat-card p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .email-masked {
+            color: #999;
+            font-family: monospace;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .status-active {
+            background-color: #e7f7ef;
+            color: #0a8f4f;
+        }
+        
+        .status-expired {
+            background-color: #fde8e8;
+            color: #e53e3e;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+            gap: 5px;
+        }
+        
+        .pagination button {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            background-color: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .pagination button.active {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            width: 500px;
+            max-width: 90%;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #999;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        
+        .login-container {
+            max-width: 400px;
+            margin: 100px auto;
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .login-container h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px 0;
+            margin-top: 40px;
+            color: #666;
+            font-size: 0.9rem;
+            border-top: 1px solid #eee;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .search-box input {
+                width: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen (Initially shown) -->
+    <div id="loginScreen" class="login-container">
+        <h2>Contact Database Login</h2>
+        <div class="form-group">
+            <label for="username">Username</label>
+            <input type="text" id="username" placeholder="Enter your username">
+        </div>
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" placeholder="Enter your password">
+        </div>
+        <button id="loginBtn" class="btn btn-primary btn-block">Login</button>
+        <p id="loginError" style="color: var(--danger); margin-top: 10px; display: none;">Invalid credentials. Please try again.</p>
+    </div>
+
+    <!-- Main Application (Initially hidden) -->
+    <div id="appScreen" style="display: none;">
+        <header>
+            <div class="container">
+                <div class="navbar">
+                    <div class="logo">ContactDB</div>
+                    <div class="nav-links">
+                        <a href="#" class="active">Dashboard</a>
+                        <a href="#">Contacts</a>
+                        <a href="#">Exports</a>
+                        <a href="#">Settings</a>
+                    </div>
+                    <div class="user-info">
+                        <div class="credits">Credits: <span id="creditCount">150</span></div>
+                        <div class="avatar">JD</div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="container">
+            <div class="main-content">
+                <div class="sidebar">
+                    <h3>Filters</h3>
+                    <div class="filter-group">
+                        <label for="eventFilter">Event</label>
+                        <select id="eventFilter">
+                            <option value="">All Events</option>
+                            <option value="Conference 2023">Conference 2023</option>
+                            <option value="Webinar Series">Webinar Series</option>
+                            <option value="Product Launch">Product Launch</option>
+                            <option value="Networking Event">Networking Event</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="categoryFilter">Category</label>
+                        <select id="categoryFilter">
+                            <option value="">All Categories</option>
+                            <option value="Prospect">Prospect</option>
+                            <option value="Customer">Customer</option>
+                            <option value="Partner">Partner</option>
+                            <option value="VIP">VIP</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="dateFilter">Date Added</label>
+                        <select id="dateFilter">
+                            <option value="">Any Time</option>
+                            <option value="last7">Last 7 Days</option>
+                            <option value="last30">Last 30 Days</option>
+                            <option value="last90">Last 90 Days</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="statusFilter">Status</label>
+                        <select id="statusFilter">
+                            <option value="">All Status</option>
+                            <option value="active">Active</option>
+                            <option value="expired">Expired</option>
+                        </select>
+                    </div>
+                    <button id="applyFilters" class="btn btn-primary btn-block">Apply Filters</button>
+                    <button id="resetFilters" class="btn btn-block" style="margin-top: 10px; background-color: #eee;">Reset Filters</button>
+                </div>
+
+                <div class="content-area">
+                    <div class="content-header">
+                        <h2>Contact Database</h2>
+                        <div class="search-box">
+                            <input type="text" id="searchInput" placeholder="Search contacts...">
+                            <button id="searchBtn" class="btn btn-primary">Search</button>
+                        </div>
+                    </div>
+
+                    <div class="stats">
+                        <div class="stat-card">
+                            <h3 id="totalContacts">1,247</h3>
+                            <p>Total Contacts</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3 id="activeContacts">1,189</h3>
+                            <p>Active Contacts</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3 id="expiredContacts">58</h3>
+                            <p>Expired Contacts</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3 id="exportsThisMonth">23</h3>
+                            <p>Exports This Month</p>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <h3>Contact List</h3>
+                        <button id="exportBtn" class="btn btn-success">Export Selected (CSV)</button>
+                    </div>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th><input type="checkbox" id="selectAll"></th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Event</th>
+                                <th>Category</th>
+                                <th>Date Added</th>
+                                <th>Expiry Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="contactsTable">
+                            <!-- Contacts will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+
+                    <div class="pagination">
+                        <button class="active">1</button>
+                        <button>2</button>
+                        <button>3</button>
+                        <button>...</button>
+                        <button>10</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <div class="container">
+                <p>Contact Database Manager &copy; 2023 | Secure Contact Management System</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Export Confirmation Modal -->
+    <div id="exportModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Export Contacts</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <p>You are about to export <span id="exportCount">0</span> contacts. This will use <span id="creditCost">0</span> credits.</p>
+            <p>Your remaining credits: <span id="remainingCredits">150</span></p>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button id="confirmExport" class="btn btn-success">Confirm Export</button>
+                <button id="cancelExport" class="btn btn-block" style="background-color: #eee;">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample contact data
+        const contacts = [
+            { id: 1, name: "John Smith", email: "john.smith@example.com", event: "Conference 2023", category: "Prospect", dateAdded: "2023-05-15", expiryDate: "2023-11-15", status: "active" },
+            { id: 2, name: "Sarah Johnson", email: "sarah.j@example.com", event: "Webinar Series", category: "Customer", dateAdded: "2023-06-22", expiryDate: "2023-12-22", status: "active" },
+            { id: 3, name: "Michael Brown", email: "m.brown@example.com", event: "Product Launch", category: "Partner", dateAdded: "2023-04-10", expiryDate: "2023-10-10", status: "expired" },
+            { id: 4, name: "Emily Davis", email: "emily.davis@example.com", event: "Networking Event", category: "VIP", dateAdded: "2023-07-05", expiryDate: "2024-01-05", status: "active" },
+            { id: 5, name: "Robert Wilson", email: "robert.w@example.com", event: "Conference 2023", category: "Prospect", dateAdded: "2023-05-20", expiryDate: "2023-11-20", status: "active" },
+            { id: 6, name: "Lisa Anderson", email: "lisa.a@example.com", event: "Webinar Series", category: "Customer", dateAdded: "2023-03-18", expiryDate: "2023-09-18", status: "expired" },
+            { id: 7, name: "David Miller", email: "david.m@example.com", event: "Product Launch", category: "Partner", dateAdded: "2023-07-30", expiryDate: "2024-01-30", status: "active" },
+            { id: 8, name: "Jennifer Taylor", email: "jennifer.t@example.com", event: "Networking Event", category: "VIP", dateAdded: "2023-06-12", expiryDate: "2023-12-12", status: "active" }
+        ];
+
+        // DOM Elements
+        const loginScreen = document.getElementById('loginScreen');
+        const appScreen = document.getElementById('appScreen');
+        const loginBtn = document.getElementById('loginBtn');
+        const loginError = document.getElementById('loginError');
+        const contactsTable = document.getElementById('contactsTable');
+        const selectAllCheckbox = document.getElementById('selectAll');
+        const exportBtn = document.getElementById('exportBtn');
+        const exportModal = document.getElementById('exportModal');
+        const closeModal = document.querySelector('.close-modal');
+        const cancelExport = document.getElementById('cancelExport');
+        const confirmExport = document.getElementById('confirmExport');
+        const exportCount = document.getElementById('exportCount');
+        const creditCost = document.getElementById('creditCost');
+        const remainingCredits = document.getElementById('remainingCredits');
+        const searchBtn = document.getElementById('searchBtn');
+        const searchInput = document.getElementById('searchInput');
+        const applyFilters = document.getElementById('applyFilters');
+        const resetFilters = document.getElementById('resetFilters');
+        const creditCount = document.getElementById('creditCount');
+        const totalContacts = document.getElementById('totalContacts');
+        const activeContacts = document.getElementById('activeContacts');
+        const expiredContacts = document.getElementById('expiredContacts');
+        const exportsThisMonth = document.getElementById('exportsThisMonth');
+
+        // State variables
+        let selectedContacts = [];
+        let userCredits = 150;
+        let filteredContacts = [...contacts];
+
+        // Initialize the application
+        function initApp() {
+            renderContacts(filteredContacts);
+            updateStats();
+        }
+
+        // Render contacts to the table
+        function renderContacts(contactsToRender) {
+            contactsTable.innerHTML = '';
+            
+            contactsToRender.forEach(contact => {
+                const row = document.createElement('tr');
+                
+                // Mask email (show only first 3 characters and domain)
+                const emailParts = contact.email.split('@');
+                const maskedEmail = emailParts[0].substring(0, 3) + '***@' + emailParts[1];
+                
+                row.innerHTML = `
+                    <td><input type="checkbox" class="contact-checkbox" data-id="${contact.id}"></td>
+                    <td>${contact.name}</td>
+                    <td class="email-masked">${maskedEmail}</td>
+                    <td>${contact.event}</td>
+                    <td>${contact.category}</td>
+                    <td>${formatDate(contact.dateAdded)}</td>
+                    <td>${formatDate(contact.expiryDate)}</td>
+                    <td><span class="status-badge status-${contact.status}">${contact.status}</span></td>
+                `;
+                
+                contactsTable.appendChild(row);
+            });
+            
+            // Add event listeners to checkboxes
+            document.querySelectorAll('.contact-checkbox').forEach(checkbox => {
+                checkbox.addEventListener('change', handleContactSelection);
+            });
+        }
+
+        // Format date for display
+        function formatDate(dateString) {
+            const options = { year: 'numeric', month: 'short', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString(undefined, options);
+        }
+
+        // Handle contact selection
+        function handleContactSelection(e) {
+            const contactId = parseInt(e.target.dataset.id);
+            
+            if (e.target.checked) {
+                selectedContacts.push(contactId);
+            } else {
+                selectedContacts = selectedContacts.filter(id => id !== contactId);
+                selectAllCheckbox.checked = false;
+            }
+            
+            exportBtn.disabled = selectedContacts.length === 0;
+        }
+
+        // Handle select all checkbox
+        selectAllCheckbox.addEventListener('change', function() {
+            const checkboxes = document.querySelectorAll('.contact-checkbox');
+            selectedContacts = [];
+            
+            if (this.checked) {
+                checkboxes.forEach(checkbox => {
+                    checkbox.checked = true;
+                    selectedContacts.push(parseInt(checkbox.dataset.id));
+                });
+            } else {
+                checkboxes.forEach(checkbox => {
+                    checkbox.checked = false;
+                });
+                selectedContacts = [];
+            }
+            
+            exportBtn.disabled = selectedContacts.length === 0;
+        });
+
+        // Handle export button click
+        exportBtn.addEventListener('click', function() {
+            if (selectedContacts.length === 0) return;
+            
+            exportCount.textContent = selectedContacts.length;
+            creditCost.textContent = selectedContacts.length;
+            remainingCredits.textContent = userCredits;
+            
+            exportModal.style.display = 'flex';
+        });
+
+        // Close modal
+        closeModal.addEventListener('click', function() {
+            exportModal.style.display = 'none';
+        });
+
+        cancelExport.addEventListener('click', function() {
+            exportModal.style.display = 'none';
+        });
+
+        // Confirm export
+        confirmExport.addEventListener('click', function() {
+            if (userCredits >= selectedContacts.length) {
+                userCredits -= selectedContacts.length;
+                creditCount.textContent = userCredits;
+                
+                // In a real app, this would trigger a CSV download
+                alert(`Exported ${selectedContacts.length} contacts successfully! CSV download started.`);
+                
+                // Reset selection
+                selectedContacts = [];
+                document.querySelectorAll('.contact-checkbox').forEach(checkbox => {
+                    checkbox.checked = false;
+                });
+                selectAllCheckbox.checked = false;
+                exportBtn.disabled = true;
+                
+                exportModal.style.display = 'none';
+                
+                // Update exports stat
+                const currentExports = parseInt(exportsThisMonth.textContent);
+                exportsThisMonth.textContent = currentExports + 1;
+            } else {
+                alert("Not enough credits to complete this export.");
+            }
+        });
+
+        // Handle search
+        searchBtn.addEventListener('click', function() {
+            const searchTerm = searchInput.value.toLowerCase();
+            
+            if (searchTerm) {
+                filteredContacts = contacts.filter(contact => 
+                    contact.name.toLowerCase().includes(searchTerm) || 
+                    contact.email.toLowerCase().includes(searchTerm) ||
+                    contact.event.toLowerCase().includes(searchTerm) ||
+                    contact.category.toLowerCase().includes(searchTerm)
+                );
+            } else {
+                filteredContacts = [...contacts];
+            }
+            
+            renderContacts(filteredContacts);
+        });
+
+        // Handle filters
+        applyFilters.addEventListener('click', function() {
+            const eventFilter = document.getElementById('eventFilter').value;
+            const categoryFilter = document.getElementById('categoryFilter').value;
+            const dateFilter = document.getElementById('dateFilter').value;
+            const statusFilter = document.getElementById('statusFilter').value;
+            
+            filteredContacts = contacts.filter(contact => {
+                let matches = true;
+                
+                if (eventFilter && contact.event !== eventFilter) {
+                    matches = false;
+                }
+                
+                if (categoryFilter && contact.category !== categoryFilter) {
+                    matches = false;
+                }
+                
+                if (statusFilter && contact.status !== statusFilter) {
+                    matches = false;
+                }
+                
+                if (dateFilter) {
+                    const contactDate = new Date(contact.dateAdded);
+                    const now = new Date();
+                    let daysDiff;
+                    
+                    switch(dateFilter) {
+                        case 'last7':
+                            daysDiff = Math.floor((now - contactDate) / (1000 * 60 * 60 * 24));
+                            matches = matches && daysDiff <= 7;
+                            break;
+                        case 'last30':
+                            daysDiff = Math.floor((now - contactDate) / (1000 * 60 * 60 * 24));
+                            matches = matches && daysDiff <= 30;
+                            break;
+                        case 'last90':
+                            daysDiff = Math.floor((now - contactDate) / (1000 * 60 * 60 * 24));
+                            matches = matches && daysDiff <= 90;
+                            break;
+                    }
+                }
+                
+                return matches;
+            });
+            
+            renderContacts(filteredContacts);
+        });
+
+        // Reset filters
+        resetFilters.addEventListener('click', function() {
+            document.getElementById('eventFilter').value = '';
+            document.getElementById('categoryFilter').value = '';
+            document.getElementById('dateFilter').value = '';
+            document.getElementById('statusFilter').value = '';
+            
+            filteredContacts = [...contacts];
+            renderContacts(filteredContacts);
+        });
+
+        // Update statistics
+        function updateStats() {
+            const activeCount = contacts.filter(contact => contact.status === 'active').length;
+            const expiredCount = contacts.filter(contact => contact.status === 'expired').length;
+            
+            totalContacts.textContent = contacts.length;
+            activeContacts.textContent = activeCount;
+            expiredContacts.textContent = expiredCount;
+        }
+
+        // Login functionality
+        loginBtn.addEventListener('click', function() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            // Simple authentication (in a real app, this would be server-side)
+            if (username && password) {
+                loginScreen.style.display = 'none';
+                appScreen.style.display = 'block';
+                initApp();
+            } else {
+                loginError.style.display = 'block';
+            }
+        });
+
+        // Allow Enter key to trigger login
+        document.getElementById('password').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                loginBtn.click();
+            }
+        });
+
+        // Initialize with a sample login for demo purposes
+        window.onload = function() {
+            // Pre-fill with demo credentials for testing
+            document.getElementById('username').value = "demo";
+            document.getElementById('password').value = "password";
+        };
+    </script>
+</body>
+</html>
